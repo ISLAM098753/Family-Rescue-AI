@@ -1,0 +1,17 @@
+﻿<resources>
+    <string name="app_name">Family Rescue AI</string>
+    <string name="navigation_drawer_open">فتح شريط التنقل</string>
+    <string name="navigation_drawer_close">إغلاق شريط التنقل</string>
+    <string name="family_members">أفراد العائلة</string>
+    <string name="emergency">طوارئ</string>
+    <string name="settings">الإعدادات</string>
+    <string name="home">الرئيسية</string>
+    <string name="add_family_member">إضافة فرد家族</string>
+    <string name="activate_emergency">تفعيل تنبيه الاستغاثة</string>
+    <string name="duress_password">كلمة مرور الاستغاثة</string>
+    <string name="normal_password">كلمة المرور العادية</string>
+    <string name="first_run_welcome">مرحباً بك في Family Rescue AI</string>
+    <string name="location_not_available">الموقع غير متاح حالياً</string>
+    <string name="recording_audio">جاري التسجيل الصوتي</string>
+    <string name="storage_low">مساحة التخزين تقترب من الامتلاء</string>
+</resources>
