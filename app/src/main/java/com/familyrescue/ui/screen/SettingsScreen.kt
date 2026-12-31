@@ -1,4 +1,6 @@
-﻿package com.familyrescue.ui.screen
+﻿@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+
+package com.familyrescue.ui.screen
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,15 +22,7 @@ fun SettingsScreen(navController: NavigationController) {
         topBar = {
             TopAppBar(
                 title = { Text(text = "الإعدادات") },
-                colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(),
-                navigationIcon = {
-                    androidx.compose.material3.IconButton(onClick = { navController.navigate("home") }) {
-                        androidx.compose.material3.Icon(
-                            imageVector = androidx.compose.material.icons.Icons.Filled.ArrowBack,
-                            contentDescription = "العودة"
-                        )
-                    }
-                }
+                colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors()
             )
         }
     ) { paddingValues ->

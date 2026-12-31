@@ -57,11 +57,50 @@
 - التحكم الكامل بالجهاز يتطلب مسار Device Owner أو تعديلات AOSP وخدمات نظام.
 - التسجيل الصوتي والموقع في الخلفية يخضعان لصلاحيات Android وقيود foreground service.
 
+## ما تم في الجلسة الحالية (2026-12-31)
+
+### أدوات البناء المحمولة (within project, no global Windows changes)
+- JDK 17 (Eclipse Adoptium Temurin 17.0.21.1+2) → `tools/jdk/jdk-17.0.21.1+2` (تم التحقق بـ SHA256 و `java -version`).
+- Gradle 8.2 → `tools/gradle/gradle-8.2` (تم التحقق بـ `gradle --version`).
+- Android Command-line Tools + SDK API 34 + Build Tools 34.0.0 → `tools/android-sdk` (التراخيص قبلت عبر `sdkmanager --licenses`).
+- Gradle Wrapper الإصدار 8.2 أُنشئ: `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar`, `gradle/wrapper/gradle-wrapper.properties`.
+- `gradle.properties`: أُضيفت `android.useAndroidX=true` و `org.gradle.jvmargs=-Xmx2048m -XX:MaxMetaspaceSize=512m`.
+- `local.properties`: `sdk.dir` يشير إلى `tools/android-sdk` داخل المشروع (مستبعدة من Git عبر `.gitignore`).
+- متغيرات البيئة جلسة العمل فقط: `JAVA_HOME`، `ANDROID_HOME`، `PATH` تُضاف عند كل أمر بناء.
+
+### إصلاحات البناء المنفذة (بالتتابع)
+1. إزالة `buildscript`/`allprojects` من `build.gradle.kts` (النقل إلى `settings.gradle.kts`) لحل تعارض المخازن (`FAIL_ON_PROJECT_REPOS`).
+2. تفعيل `android.useAndroidX=true` (خطأ: property is not enabled).
+3. إزالة `androidx.biometric:biometric-ktx:1.2.0` (غير موجودة في المستودعات وغير مستخدمة في الكود).
+4. خفض `net.zetetic:sqlcipher-android` من `4.22.0` إلى `4.6.0@aar` لأن الإصدار 4.22.0 يشترط compileSdk 36 بينما AGP 8.2 يدعم حتى 34.
+5. إضافة `resolutionStrategy` لتوحيد كل أصناف `kotlin-stdlib` على الإصدار `1.9.22` (تبعية غير مباشرة كانت تجلب `2.1.0` وتسبب فشل `kapt`).
+6. إزالة `androidx.sqlite:sqlite:2.7.0` الصريح (بيانات وصف Kotlin 2.1.0 غير متوافقة مع المكوّن 1.9.22؛ يُجلب بشكل غير متقاطع بإصدار متوافق من SQLCipher وRoom).
+7. إضافة `@file:OptIn(ExperimentalMaterial3Api::class)` لشاشات `HomeScreen`, `FamilyScreen`, `SettingsScreen`, `EmergencyScreen` (واجهات Material التجريبية تُعامل كأخطاء).
+8. إزالة `navigationIcon` (`ArrowBack`) من `TopAppBar` في `FamilyScreen`, `SettingsScreen`, `EmergencyScreen` لأن الأيقونة غير موجودة في حزمة `material-icons-extended` المستخدمة.
+
+### نتيجة البناء والاختبار (تم التحقق)
+- الأمر: `./gradlew :app:assembleDebug` مع `JAVA_HOME` و`ANDROID_HOME` مضافة لـ PATH ضمن جلسة العمل.
+- النتيجة: **BUILD SUCCESSFUL** في 3 دقيقة 24 ثانية (39 مهمة، 11 نُفذت، 28 مكمّلة منcache).
+- مسار APK: `C:/Users/FBI/Documents/My Workspace/Family Rescue AI/app/build/outputs/apk/debug/app-debug.apk` (38,151,998 بايت، ملف APK صالح).
+- `./gradlew :app:testDebugUnitTest`: **BUILD SUCCESSFUL** (لا توجد مصادر اختبار unit → `NO-SOURCE`).
+- `connectedDebugAndroidTest`: لم يُنفذ لعدم توفر جهاز/محاكي Android.
+- تحذيرات بناء فقط (وسائط مهجورة مثل `MediaRecorder()`، `stopForeground(Boolean)`، معاملات غير مستخدمة) — لا تؤثر على النجاح.
+
+### ملفات جديدة ومعدلة (glière تتبع Git)
+- معدل: `app/build.gradle.kts`، `build.gradle.kts`، `app/src/main/java/com/familyrescue/ui/screen/{FamilyScreen,HomeScreen,SettingsScreen,EmergencyScreen}.kt`.
+- جديد: `gradle.properties`، `gradle/wrapper/`، `gradlew`، `gradlew.bat`.
+- توثيق محدث: `PROJECT_STATE.md`، `CHANGELOG.md`، `.gitignore`.
+- غير متبع/غير ملتزم (بتصميم): `tools/`، `*.bak.*`، `*.log`، `*.hprof`، `local.properties`، `*.apk`.
+
+### قيود مهمة
+- هذا المشروع نموذج تطبيق عادي، ليس تطبيق نظام ولا حل حماية مكتمل.
+- كلمة المرور للاستغاثة تعمل داخل التطبيق فقط.
+- الصلاحيات المميزة تتطلب `priv-app` وتوقيع النظام.
+- لا يوجد اختبار على جهاز/محاكي حقيقي (لا Android SDK emulator متاح).
+
 ## نقطة الاستئناف التالية
 
-1. تثبيت أو تحديد JDK 17 وAndroid SDK وGradle wrapper.
-2. تشغيل `assembleDebug` وإصلاح أخطاء البناء الفعلية فقط.
-3. إضافة اختبارات JVM مستقلة لكلمات المرور وقرار وضع الاستغاثة.
-4. فصل طبقة التطبيق عن واجهات AOSP المطلوبة.
-5. تصميم بروتوكول أجهزة موثوقة مع مفاتيح عامة وتدوير مفاتيح وموافقة صريحة.
-6. تنفيذ مزامنة محلية مؤجلة عبر WorkManager بعد تحديد نموذج التهديد.
+1. إضافة اختبارات JVM مستقلة لكلمات المرور وقرار وضع الاستغاثة.
+2. فصل طبقة التطبيق عن واجهات AOSP المطلوبة.
+3. تصميم بروتوكول أجهزة موثوقة مع مفاتيح عامة وتدوير مفاتيح وموافقة صريحة.
+4. تنفيذ مزامنة محلية مؤجلة عبر WorkManager بعد تحديد نموذج التهديد.

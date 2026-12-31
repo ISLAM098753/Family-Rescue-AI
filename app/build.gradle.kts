@@ -1,7 +1,7 @@
 ﻿plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.android")
-    id("org.jetbrains.kotlin.kapt")
+    id("com.android.application") version "8.2.0"
+    id("org.jetbrains.kotlin.android") version "1.9.22"
+    id("org.jetbrains.kotlin.kapt") version "1.9.22"
 }
 
 android {
@@ -76,17 +76,15 @@ dependencies {
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")
     kapt("androidx.room:room-compiler:2.6.1")
-    implementation("net.zetetic:sqlcipher-android:4.22.0@aar")
-    implementation("androidx.sqlite:sqlite:2.7.0")
+    implementation("net.zetetic:sqlcipher-android:4.6.0@aar")
+    // androidx.sqlite:sqlite يُجلب بشكل غير مباشر من SQLCipher وRoom بإصدار متوافق مع Kotlin 1.9.22;
+    // الإصدار 2.7.0 الصريح أُزيل لأنه يحتوي بيانات وصف Kotlin بالإصدار 2.1.0 غير متوافقة مع المكوّن 1.9.22.
 
     // WorkManager
     implementation("androidx.work:work-runtime-ktx:2.9.0")
 
     // Google Play Services Location
     implementation("com.google.android.gms:play-services-location:21.2.0")
-
-    // Biometric
-    implementation("androidx.biometric:biometric-ktx:1.2.0")
 
     // Lifecycle
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.7.0")
@@ -99,3 +97,14 @@ dependencies {
     androidTestImplementation("androidx.test:runner:1.5.2")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.5.1")
 }
+
+// توحيد إصدار مكتبة Kotlin stdlib عبر جميع التبعيات:
+// تبعية غير مباشرة تجلب kotlin-stdlib 2.1.20، غير متوافقة مع مكوّن Kotlin 1.9.22 (بيانات الوصف 2.1.0 مقابل 1.9.0).
+configurations.all {
+    resolutionStrategy.eachDependency {
+        if (requested.group == "org.jetbrains.kotlin" && requested.name.startsWith("kotlin-stdlib")) {
+            useVersion("1.9.22")
+        }
+    }
+}
+

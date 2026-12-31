@@ -1,17 +1,4 @@
-﻿buildscript {
-    repositories {
-        google()
-        mavenCentral()
-    }
-    dependencies {
-        classpath("com.android.tools.build:gradle:8.2.0")
-        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.22")
-    }
-}
-
-allprojects {
-    repositories {
-        google()
-        mavenCentral()
-    }
-}
+﻿// المخازن وإصدارات الإضافات تُدار في settings.gradle.kts
+// (pluginManagement و dependencyResolutionManagement).
+// لا تُعلن مخازن على مستوى المشروع هنا لأن وضع
+// repositoriesMode مضبوط إلى FAIL_ON_PROJECT_REPOS.

@@ -1,4 +1,6 @@
-﻿package com.familyrescue.ui.screen
+﻿@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+
+package com.familyrescue.ui.screen
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,15 +23,7 @@ fun EmergencyScreen(navController: NavigationController) {
         topBar = {
             TopAppBar(
                 title = { Text(text = "وضع الطوارئ") },
-                colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.errorContainer),
-                navigationIcon = {
-                    androidx.compose.material3.IconButton(onClick = { navController.navigate("home") }) {
-                        androidx.compose.material3.Icon(
-                            imageVector = androidx.compose.material.icons.Icons.Filled.ArrowBack,
-                            contentDescription = "العودة"
-                        )
-                    }
-                }
+                colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.errorContainer)
             )
         }
     ) { paddingValues ->

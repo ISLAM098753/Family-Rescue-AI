@@ -17,3 +17,14 @@ local.properties
 **/captures/
 **/.gradle/
 **/.*/build/
+# أدوات البناء المحمولة (لا تُرفق إلى Git)
+tools/
+# نسخ احتياطية محلية وسجلات بناء
+*.bak.*
+*.log
+*.hprof
+java_pid*.hprof
+assemble*.log
+test.log
+wrapper.log
+gradlew-version.log

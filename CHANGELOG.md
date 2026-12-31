@@ -1,5 +1,28 @@
 # سجل التغييرات
 
+## 2026-12-31 — تثبيت أدوات البناء المحمولة ونجاح assembleDebug
+
+### أدوات البناء (داخل المشروع، مصادر رسمية فقط مع التحقق SHA256)
+- JDK 17 (Adoptium Temurin 17.0.21.1+2) → `tools/jdk/jdk-17.0.21.1+2`.
+- Gradle 8.2 → `tools/gradle/gradle-8.2`.
+- Android SDK API 34 + Build Tools 34.0.0 → `tools/android-sdk` (التراخيص قبلت).
+- Gradle Wrapper 8.2 (`gradlew`, `gradlew.bat`, `gradle/wrapper/*`).
+
+### تعديلات البناء
+- إزالة تبعية `androidx.biometric:biometric-ktx:1.2.0` (غير موجودة/غير مستخدمة).
+- خفض `net.zetetic:sqlcipher-android` من `4.22.0` إلى `4.6.0@aar` (الإصدار 4.22.0 يشترط compileSdk 36 غير مدعوم من AGP 8.2/المستوى 34).
+- إضافة `resolutionStrategy` لتوحيد `kotlin-stdlib` على `1.9.22` (إصلاح فشل `kapt` بسبب Metadata 2.1.0).
+- إزالة `androidx.sqlite:sqlite:2.7.0` الصريح (Non-compatible Kotlin metadata 2.1.0).
+- إضافة `org.gradle.jvmargs=-Xmx2048m` لتجنب نفاد ذاكرة JVM أثناء البناء.
+- إضافة `@file:OptIn(ExperimentalMaterial3Api::class)` لشاشات Compose الأربع.
+- إزالة `navigationIcon` (`ArrowBack`) من `TopAppBar` في ثلاث شاشات (الأيقونة غير موجودة في الحزمة المستخدمة).
+
+### نتيجة التحقق
+- `./gradlew :app:assembleDebug`: **BUILD SUCCESSFUL**.
+- APK: `app/build/outputs/apk/debug/app-debug.apk` (38,151,998 بايت، APK صالح).
+- `./gradlew :app:testDebugUnitTest`: **BUILD SUCCESSFUL** (`NO-SOURCE` — لا مصادر اختبار unit).
+- لم يُنفذ `connectedDebugAndroidTest` (لا جهاز/محاكي متاح).
+
 ## 2026-12-30 — استعادة وتحسين الأساس
 
 - اكتشاف النسخة الحقيقية في `C:/Users/FBI/Documents/My Workspace/Family Rescue AI`.
