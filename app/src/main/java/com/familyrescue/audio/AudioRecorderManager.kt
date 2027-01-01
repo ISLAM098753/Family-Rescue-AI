@@ -1,6 +1,9 @@
 package com.familyrescue.audio
 
 import android.media.MediaRecorder
+import android.content.Context
+import com.familyrescue.evidence.EvidenceVault
+import com.familyrescue.evidence.SealedEvidence
 import java.io.File
 
 data class AudioRecording(
@@ -62,6 +65,24 @@ object AudioRecorderManager {
             mediaRecorder = null
             currentOutputFile = null
         }
+    }
+
+    /**
+     * يشفّر التسجيل ويتحقق من الملف قبل حذف الأصل المؤقت الذي أنشأه التطبيق.
+     * لا يُستخدم على ملفات المستخدم الأصلية.
+     */
+    fun stopRecordingEncrypted(context: Context, incidentId: String): SealedEvidence? {
+        val recording = stopRecording() ?: return null
+        val temporary = File(recording.filePath)
+        if (!temporary.isFile) return null
+        val record = runCatching {
+            EvidenceVault(context).store(incidentId, temporary.readBytes())
+        }.getOrNull() ?: return null
+        if (record.chainHash.isNotBlank() && !temporary.delete()) {
+            // بقاء الملف المؤقت أوضح من الادعاء بأنه مسح؛ السجل المشفر سليم.
+            return record
+        }
+        return record
     }
 
     fun isRecording(): Boolean = mediaRecorder != null

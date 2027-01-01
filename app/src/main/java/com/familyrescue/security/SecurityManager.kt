@@ -71,6 +71,31 @@ object SecurityManager {
     fun getStoredPassword(context: Context, passwordType: String): String? =
         getEncryptedPreferences(context).getString("password_$passwordType", null)
 
+    private fun getOrCreateKey(context: Context, alias: String): ByteArray {
+        val prefs = getEncryptedPreferences(context)
+        prefs.getString(alias, null)?.let { return Base64.decode(it, Base64.NO_WRAP) }
+        val key = ByteArray(32).also { SecureRandom().nextBytes(it) }
+        check(prefs.edit().putString(alias, Base64.encodeToString(key, Base64.NO_WRAP)).commit()) {
+            "Unable to persist $alias"
+        }
+        return key
+    }
+
+    /** مفتاح مستقل لتوقيع رسائل الأجهزة الموثوقة، لا إعادة استخدام مفتاح قاعدة البيانات. */
+    fun getSyncSigningKey(context: Context): ByteArray = getOrCreateKey(context, "sync_signing_key")
+
+    /** مفتاح بيانات الأدلة محفوظ داخل التفضيلات المشفرة بمفتاح AndroidX الرئيسي. */
+    fun getEvidenceKey(context: Context): ByteArray = getOrCreateKey(context, "evidence_data_key")
+
+    fun getSyncEndpoint(context: Context): String? =
+        getEncryptedPreferences(context).getString("sync_endpoint", null)
+            ?.takeIf { it.startsWith("https://") }
+
+    fun setSyncEndpoint(context: Context, endpoint: String?) {
+        require(endpoint == null || endpoint.startsWith("https://")) { "HTTPS endpoint required" }
+        getEncryptedPreferences(context).edit().putString("sync_endpoint", endpoint).apply()
+    }
+
     const val PASSWORD_TYPE_NORMAL = "normal"
     const val PASSWORD_TYPE_DURESS = "duress"
 }

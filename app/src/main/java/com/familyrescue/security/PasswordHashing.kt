@@ -1,13 +1,12 @@
 package com.familyrescue.security
 
-import android.util.Base64
 import java.security.MessageDigest
 import java.security.SecureRandom
 import javax.crypto.SecretKeyFactory
 import javax.crypto.spec.PBEKeySpec
 
+/** PBKDF2-HMAC-SHA256. صيغة التخزين: base64(salt)$base64(hash). */
 object PasswordHashing {
-
     private const val ITERATIONS = 100_000
     private const val KEY_LENGTH = 256
     private const val SALT_LENGTH = 16
@@ -16,8 +15,7 @@ object PasswordHashing {
         val spec = PBEKeySpec(password.toCharArray(), salt, ITERATIONS, KEY_LENGTH)
         return try {
             SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256")
-                .generateSecret(spec)
-                .encoded
+                .generateSecret(spec).encoded
         } finally {
             spec.clearPassword()
         }
@@ -28,20 +26,22 @@ object PasswordHashing {
     }
 
     fun hashPassword(password: String): String {
+        require(password.length >= 6) { "Password must contain at least 6 characters" }
         val salt = generateSalt()
-        val derived = deriveKey(password, salt)
-        val combined = salt + derived
-        return Base64.encodeToString(combined, Base64.NO_WRAP)
+        return "${Base64Codec.encode(salt)}$${Base64Codec.encode(deriveKey(password, salt))}"
     }
 
-    fun verifyPassword(inputPassword: String, storedHash: String): Boolean {
+    /** سجل تالف أو ناقص يُرفض بأمان ولا يُسقط شاشة القفل. */
+    fun verifyPassword(password: String, storedHash: String?): Boolean {
+        if (storedHash == null || password.isEmpty()) return false
         return try {
-            val combined = Base64.decode(storedHash, Base64.NO_WRAP)
-            if (combined.size <= SALT_LENGTH) return false
-            val salt = combined.copyOfRange(0, SALT_LENGTH)
-            val storedDerived = combined.copyOfRange(SALT_LENGTH, combined.size)
-            val inputDerived = deriveKey(inputPassword, salt)
-            MessageDigest.isEqual(storedDerived, inputDerived)
+            val parts = storedHash.split('$')
+            if (parts.size != 2) return false
+            val salt = Base64Codec.decode(parts[0])
+            val expected = Base64Codec.decode(parts[1])
+            if (salt.size != SALT_LENGTH || expected.size != KEY_LENGTH / 8) return false
+            val actual = deriveKey(password, salt)
+            MessageDigest.isEqual(expected, actual)
         } catch (_: IllegalArgumentException) {
             false
         }

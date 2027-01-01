@@ -1,0 +1,7 @@
+=== PRIVILEGE ATTEMPT ===
+disable-verity previously returned: Successfully disabled verity
+state after reboot and cold restart:
+List of devices attached
+emulator-5554          offline transport_id:1
+
+No remount/push/privapp grant was completed.

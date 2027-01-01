@@ -1,5 +1,26 @@
 # نتائج الاختبار والتحقق — Family Rescue AI
 
+## 2027-01-01 — أول اختبار Android Runtime فعلي
+
+- AOSP ATD x86 / Android 11 / userdebug: `sys.boot_completed=1`، البصمة في `../docs/evidence/aosp-atd-boot.txt`.
+- تثبيت APK وAPK الاختبارات عبر ADB: **Success** لكليهما.
+- `am instrument -w -r com.familyrescue.test/androidx.test.runner.AndroidJUnitRunner`: **OK (6 tests)** في 240.085 ثانية.
+- الاختبارات: SQLCipher، EncryptedSharedPreferences والمفتاحان، حفظ الموقع ودقته، EvidenceVault، واختبارا PasswordHashing الأصليان.
+- `connectedDebugAndroidTest` عبر Gradle فشل قبل الاختبار بسبب ddmlib `Unknown API Level`؛ شُغّل الاختبار مباشرة بنجاح.
+- `disable-verity`: نجح. لكن الجهاز صار offline بعد reboot/cold restart؛ **لم يكتمل remount أو priv-app أو منح MANAGE_NETWORK_POLICY**.
+- أدلة محفوظة في `../docs/evidence/`.
+
+## 2027-01-01 — نتيجة التطوير الفعلي
+
+- `./gradlew :app:assembleDebug :app:testDebugUnitTest`: **BUILD SUCCESSFUL**.
+- **37 اختبار JVM، 0 فشل، 0 خطأ** عبر ملفات JUnit XML الفعلية.
+- APK: `app/build/outputs/apk/debug/app-debug.apk`، 38,297,831 بايت.
+- SHA-256: `fef4fc95763ae2cb42d081c2a98925aac06413ec782e7282c86bb01e00663a04`.
+- اختبارات تشمل المفتاحين والسجل التالف وقفل المحاولات والمسافة والاتجاه والدمج والمخاطر وHMAC/ACK والتراجع وAES-GCM وسلسلة الأدلة.
+- اختبار كشف أول retry فوري؛ أُصلح وأعيد الاختبار بنجاح.
+- **لم يُنفذ:** instrumentation، تشغيل محاكي/هاتف، SMS/GPS حقيقي، Nearby، RTT/UWB، priv-app، Device Owner، AOSP، Factory Reset.
+- السجل الكامل: `IMPLEMENTATION_LOG_AR.md`.
+
 آخر تحديث: 2026-12-31
 
 > القاعدة: يُسجَّل هنا كل بناء واختبار وتجربة. الشيء غير المنفذ يُكتب صراحة "لم يُنفذ".

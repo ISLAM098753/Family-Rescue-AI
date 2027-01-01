@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FAMILY RESCUE AI — privileged permission allowlist.
+     AOSP ref: source.android.com/docs/core/permissions/perms-allowlist -->
+<permissions>
+    <privapp-permissions package="com.familyrescue">
+        <!-- عزل شبكة التطبيقات أثناء وضع الاستغاثة عبر سلسلة fw/netd -->
+        <permission name="android.permission.MANAGE_NETWORK_POLICY" />
+        <!-- قراءة/تعديل السياسات السرية للإشعارات وإخفاء إشعارات التطبيقات -->
+        <permission name="android.permission.MANAGE_NOTIFICATIONS" />
+        <!-- إخفاء/إظهار أيقونة الحالة الخاصة بوضع الاستغاثة -->
+        <permission name="android.permission.STATUS_BAR_SERVICE" />
+        <!-- تشغيل خدمة الطوارئ والتحكم في سياسات البطارية -->
+        <permission name="android.permission.CHANGE_NETWORK_STATE" />
+        <permission name="android.permission.WRITE_SECURE_SETTINGS" />
+        <permission name="android.permission.PACKAGE_USAGE_STATS" />
+        <permission name="android.permission.INTERACT_ACROSS_USERS_FULL" />
+        <permission name="android.permission.START_ACTIVITIES_FROM_BACKGROUND" />
+    </privapp-permissions>
+</permissions>

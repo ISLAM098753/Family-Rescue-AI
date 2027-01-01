@@ -1,0 +1,19 @@
+# --- familyrescue_service.te ---
+type familyrescue_service, domain;
+type familyrescue_exec, exec_type, file_type, system_file_type;
+
+init_daemon_domain(familyrescue_service)
+
+# خدمة الطوارئ تتحدث مع system_server عبر Binder فقط
+allow familyrescue_service system_server:binder { call transfer };
+allow system_server familyrescue_service:binder { call transfer };
+
+# قراءة خاصية وضع الاستغاثة
+get_prop(familyrescue_service, system_prop)
+
+# منع أي محاولة لاستخدام واجهات الشبكة مباشرة؛ العزل يمر عبر NPMS
+neverallow familyrescue_service self:capability { net_admin net_raw };
+
+# سجلات الأحداث الأمنية المشفّرة
+allow familyrescue_service system_data_file:dir { search };
+allow familyrescue_service system_data_file:file { read write open getattr };

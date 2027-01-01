@@ -1,0 +1,7 @@
+=== NORMAL APK PRIVILEGED PERMISSION BASELINE ===
+      android.permission.SEND_SMS: restricted=true
+      android.permission.MANAGE_NETWORK_POLICY
+      android.permission.CHANGE_NETWORK_STATE
+      android.permission.ACCESS_NETWORK_STATE
+    codePath=/data/app/~~GBOn6CBRl9fhjQ6Ch3zsiQ==/com.familyrescue-isyAGsVvbPzAdMACczFghw==
+    pkgFlags=[ DEBUGGABLE HAS_CODE ALLOW_CLEAR_USER_DATA ]

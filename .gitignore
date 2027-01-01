@@ -28,3 +28,19 @@ assemble*.log
 test.log
 wrapper.log
 gradlew-version.log
+
+# Next.js dashboard
+node_modules/
+.next/
+out/
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+.tools/
+.data/
+
+# local backups
+*.bak.*
+*.hprof
+*.apk

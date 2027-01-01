@@ -1,4 +1,4 @@
-﻿@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 
 package com.familyrescue.ui.screen
 
@@ -26,9 +26,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material.icons.filled.Group
 import com.familyrescue.ui.NavigationController
+import com.familyrescue.emergency.EmergencyManager
+import androidx.compose.ui.platform.LocalContext
 
 @Composable
 fun HomeScreen(navController: NavigationController) {
+    val context = LocalContext.current
     Scaffold(
         topBar = {
             TopAppBar(
@@ -69,7 +72,10 @@ fun HomeScreen(navController: NavigationController) {
             }
 
             Button(
-                onClick = { navController.navigate("emergency") },
+                onClick = {
+                    EmergencyManager.triggerEmergency(context, "sos_button", "استغاثة فورية من الصفحة الرئيسية")
+                    navController.navigate("emergency")
+                },
                 modifier = Modifier.padding(top = 12.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.errorContainer)
             ) {
@@ -78,7 +84,14 @@ fun HomeScreen(navController: NavigationController) {
                     contentDescription = "حالة طوارئ",
                     tint = MaterialTheme.colorScheme.onErrorContainer
                 )
-                Text(text = "تفعيل وضع الطوارئ")
+                Text(text = "استغاثة فورية")
+            }
+
+            Button(
+                onClick = { navController.navigate("settings") },
+                modifier = Modifier.padding(top = 12.dp)
+            ) {
+                Text(text = "الإعدادات وقناة الاستلام")
             }
         }
     }

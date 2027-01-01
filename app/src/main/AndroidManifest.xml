@@ -1,6 +1,5 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.familyrescue">
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- الصلاحيات الأساسية للتطبيق -->
     <!-- تحديد الموقع الدقيق (GPS) -->
@@ -25,6 +24,10 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <!-- WakeLock لمنع إيقاف الجهاز أثناء الطوارئ -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- إرسال SMS للأرقام الموثوقة فقط، مع تقارير إرسال وتسليم مستقلة -->
+    <uses-permission android:name="android.permission.SEND_SMS" />
+    <!-- لا تُمنح من Manifest وحده؛ تُختبر فقط بعد priv-app وallowlist عبر dumpsys -->
+    <uses-permission android:name="android.permission.MANAGE_NETWORK_POLICY" />
     <!-- Bluetooth devices companions -->
     <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
@@ -60,6 +63,27 @@
             android:name=".location.EmergencyLocationService"
             android:foregroundServiceType="location"
             android:exported="false" />
+
+        <receiver
+            android:name=".emergency.SosStatusReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.familyrescue.SOS_SMS_SENT" />
+                <action android:name="com.familyrescue.SOS_SMS_DELIVERED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".admin.FamilyRescueDeviceAdminReceiver"
+            android:exported="true"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin_receiver" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
 
         <provider
             android:name="androidx.core.content.FileProvider"

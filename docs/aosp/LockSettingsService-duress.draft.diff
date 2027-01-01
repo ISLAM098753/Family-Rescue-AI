@@ -1,0 +1,44 @@
+--- a/services/core/java/com/android/server/locksettings/LockSettingsService.java
++++ b/services/core/java/com/android/server/locksettings/LockSettingsService.java
+@@ -188,6 +188,11 @@ public class LockSettingsService extends ILockSettings.Stub {
+     private static final String PROPERTY_DURESS_ENABLED =
+             "persist.sys.familyrescue.duress";
++    private static final String PROPERTY_DURESS_ACTIVE =
++            "persist.sys.familyrescue.duress_active";
++
++    /** سجل الأحداث يُكتب خارج مسار القفل حتى لا يغيّر توقيت الفتح. */
++    private static final String EVENT_DURESS_UNLOCK = "familyrescue_duress_unlock";
+
+@@ -642,6 +647,44 @@ public class LockSettingsService extends ILockSettings.Stub {
++    /**
++     * FAMILY RESCUE AI — فحص خانة الاستغاثة (ADR-011).
++     *
++     * تُستدعى قبل الفحص الأساسي، وتعيد نفس شكل VerifyCredentialResponse
++     * حتى لا يستطيع أي جهة خارجية تمييز الخانتين عبر الكود أو التوقيت.
++     */
++    private boolean matchesDuressSlot(int userId, byte[] credential, byte[] sid) {
++        if (!SystemProperties.getBoolean(PROPERTY_DURESS_ENABLED, false)) {
++            return false;
++        }
++        final byte[] stored = readDuressSecret(userId);
++        if (stored == null || stored.length == 0) {
++            return false;
++        }
++        final byte[] presented = PasswordCrypto.hash(credential, sid, stored);
++        final boolean match = Arrays.constantTimeArrayEquals(presented, stored);
++        if (match) {
++            // تُرفع العلامة عبر سطر أوامر مستقل، لا عبر استجابة القفل.
++            SystemProperties.set(PROPERTY_DURESS_ACTIVE, "1");
++            EventLog.writeEvent(EVENT_DURESS_UNLOCK, userId);
++        }
++        return match;
++    }
+
+     @Override
+     public VerifyCredentialResponse verifyCredential(String credential, int userId, int type) {
++        final byte[] sid = getSyntheticPasswordSecret(userId);
++        if (matchesDuressSlot(userId, credential, sid)) {
++            // نفس مسار النجاح الحقيقي: لا فرق في السلوك الظاهر.
++            return verifyCredentialInternal(credential, userId, type);
++        }
+         return verifyCredentialInternal(credential, userId, type);

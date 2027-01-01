@@ -1,0 +1,147 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #f2ede4;
+  --color-paper-2: #e9e2d5;
+  --color-paper-3: #ded5c4;
+  --color-ink: #14110e;
+  --color-ink-2: #3a342c;
+  --color-warm: #6e6559;
+  --color-signal: #c1272d;
+  --color-signal-l: #ef7c80;
+  --color-signal-2: #8e1a1f;
+  --color-navy: #1b3a5c;
+  --color-navy-2: #0f2440;
+  --color-moss: #3f6b4a;
+
+  --font-display: "Reem Kufi", "Noto Kufi Arabic", "Tajawal", system-ui, "Segoe UI", Tahoma, sans-serif;
+  --font-body: "IBM Plex Sans Arabic", "Tajawal", system-ui, "Segoe UI", Tahoma, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    font-feature-settings: "tnum" 1, "kern" 1;
+    overflow-x: hidden;
+  }
+
+  /* حبيبات الورق: نسيج إجرائي فوق سطح الصفحة كله */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+    opacity: 0.5;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)' opacity='0.32'/%3E%3C/svg%3E");
+  }
+
+  ::selection {
+    background: var(--color-signal);
+    color: #f6f2ea;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-signal);
+    outline-offset: 2px;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  code, pre, kbd, samp {
+    font-family: var(--font-mono);
+  }
+}
+
+@layer components {
+  /* عناوين لاتينية صغيرة متباعدة — نبرة البطاقة الميدانية */
+  .marker {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-warm);
+  }
+
+  .rule-t {
+    border-top: 1px solid color-mix(in srgb, var(--color-ink) 16%, transparent);
+  }
+  .rule-b {
+    border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 16%, transparent);
+  }
+  .rule-r {
+    border-right: 1px solid color-mix(in srgb, var(--color-ink) 16%, transparent);
+  }
+
+  .sheet {
+    background: color-mix(in srgb, #fbf8f2 78%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-ink) 14%, transparent);
+    box-shadow: 0 1px 0 color-mix(in srgb, var(--color-ink) 6%, transparent);
+  }
+
+  .tick::before {
+    content: "";
+    display: inline-block;
+    width: 0.55em;
+    height: 0.55em;
+    margin-inline-end: 0.5em;
+    border: 1.5px solid currentColor;
+    transform: rotate(45deg);
+    vertical-align: middle;
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 620ms cubic-bezier(0.16, 0.84, 0.44, 1),
+      transform 620ms cubic-bezier(0.16, 0.84, 0.44, 1);
+    will-change: opacity, transform;
+  }
+  .reveal.is-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* القَطع الحاد: الانتقال بين الحقيقة والواجهة الظاهرية بلا تلطيف */
+  .hard-cut {
+    transition: none !important;
+  }
+
+  .scroll-x {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-warm) transparent;
+  }
+}
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.35; transform: scale(0.82); }
+}
+.pulse-dot { animation: pulse-dot 1.4s ease-in-out infinite; }
+
+@keyframes sweep {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.sweep { animation: sweep 26s linear infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .pulse-dot, .sweep { animation: none; }
+}
