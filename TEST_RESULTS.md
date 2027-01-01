@@ -17,7 +17,7 @@
 | # | الأمر | النتيجة | ملاحظة |
 |---|---|---|---|
 | 1 | `./gradlew :app:assembleDebug` | **BUILD SUCCESSFUL** (3m 24s) | APK: `app/build/outputs/apk/debug/app-debug.apk` (38,151,998 بايت) — سجل في `assemble12.log` (محلي غير مرفوع) |
-| 2 | `./gradlew :app:testDebugUnitTest` | **BUILD SUCCESSFUL** مع `NO-SOURCE` | لا توجد اختبارات JVM للوحدة |
+| 2 | `./gradlew :app:testDebugUnitTest` | **BUILD SUCCESSFUL** — 4 اختبارات، 0 فشل، 0 خطأ | `PasswordHashingTest` (deriveKey وgenerateSalt) — `test-unit.log` (محلي غير مرفوع) |
 | 3 | `./gradlew :app:connectedDebugAndroidTest` | **لم يُنفذ** | لا يوجد جهاز/محاكي Android متاح في الجلسة |
 
 ### إصلاحات فشل البناء التي سُجلت أثناء التطوير
@@ -35,11 +35,19 @@
 |---|---|
 | تشغيل التطبيق على محاكي | لم يُنفذ |
 | اختبار كلمات المرور (androidTest) | لم يُنفذ |
+| اختبار `PasswordHashing.verifyPassword` و`hashPassword` | لم يُنفذ (يستخدمان `android.util.Base64` فلا يعملان في اختبار JVM بدون إطار Android) |
 | اختبار Device Owner / priv-app | لم يُنفذ |
 | اختبار إعادة ضبط المصنع | لم يُنفذ |
 | اختبار إرسال الاستغاثة | لم يُنفذ (لا يوجد إرسال فعلي في الكود) |
 
-## 4. فحص الأسرار قبل النشر (2026-12-31)
+## 4. المستودع العام (2026-12-31)
+
+- الرابط: https://github.com/ISLAM098753/Family-Rescue-AI
+- الحالة: Public — تم فتح صفحة المستودع وملف `docs/MASTER_PROJECT_SPECIFICATION_AR.md` دون تسجيل دخول، وظهرت الملفات و3 commits.
+- الفرع الافتراضي: `master`، آخر commit مدفوع: `91cafa0` ثم إضافات الجلسة 3.
+- فحص بعد الدفع: لا أثر لأي توكن في ملفات المشروع ولا في `.git`.
+
+## 5. فحص الأسرار قبل النشر (2026-12-31)
 
 - فحص `git grep` عن أنماط: `api_key`, `secret`, `password=`, `token`, مفاتيح خاصة `BEGIN ... PRIVATE KEY`, مفاتيح Google/`ghp_`/`sk-`/`xox*`.
 - النتيجة: لا توجد مفاتيح أو كلمات مرور حقيقية في الملفات المتابعة. ما ظهر هو أسماء دوال/استيرادات فقط (`SecretKeyFactory` في `PasswordHashing.kt`).

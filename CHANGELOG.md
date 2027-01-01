@@ -1,5 +1,20 @@
 # سجل التغييرات
 
+## 2026-12-31 — النشر على GitHub وإضافة اختبارات JVM لكلمات المرور (الجلسة 3)
+
+### أُضيف
+- المستودع العام: https://github.com/ISLAM098753/Family-Rescue-AI (فرع `master`، ثلاث commits).
+- `app/src/test/java/com/familyrescue/security/PasswordHashingTest.kt` — اختبارات JVM لـ `PasswordHashing.deriveKey` و`generateSalt` (ثبات النتيجة، اختلاف الملح، اختلاف كلمة المرور).
+
+### حُدِّث
+- `README.md` — إضافة رابط المستودع العام.
+- `PROJECT_STATE.md` — توثيق حالة النشر ونقطة الاستئناف.
+- `TEST_RESULTS.md` — نتيجة اختبارات JVM والتحقق من المستودع العام.
+
+### التحقق
+- `./gradlew :app:testDebugUnitTest` — النتيجة مسجلة في `TEST_RESULTS.md`.
+- لم تُبنَ APK جديدة ولم يُختبر التطبيق على جهاز أو محاكي.
+
 ## 2026-12-31 — وثيقة المواصفات الجامعة وتجهيز المستودع العام (الجلسة 2)
 
 ### أُضيف

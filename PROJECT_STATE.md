@@ -112,12 +112,14 @@
 - `tools/` و`*.log` و`*.hprof` و`*.bak.*` و`*.apk` و`local.properties` مستبعدة من Git.
 
 ### حالة النشر
-- لم يُنشأ بعد مستودع GitHub: لا يوجد على الجهاز `gh` CLI ولا token ولا credential محفوظ ولا حساب GitHub متصل.
-- المستودع المحلي جاهز للدفع (فرع `master`، سجل Git محفوظ).
+- تم إنشاء المستودع العام: https://github.com/ISLAM098753/Family-Rescue-AI
+- الفرع `master` مدفوع بكل السجل (`ccb2690`, `26dec40`, `91cafa0`).
+- تم فتح رابط المستودع وملف `docs/MASTER_PROJECT_SPECIFICATION_AR.md` دون تسجيل دخول: المستودع عام والملفات ظاهرة.
+- الأدوات المحمولة `tools/` والملفات المحلية (سجلات، `.hprof`، نسخ `.bak`، APK، `local.properties`) مستبعدة من Git ولم تُرفع.
 
 ## نقطة الاستئناف التالية
 
-1. رفع المستودع إلى GitHub باسم `Family-Rescue-AI` (Public) بعد تزويد اعتماد GitHub — ثم التحقق من الرابط دون تسجيل دخول.
+1. ~~رفع المستودع إلى GitHub~~ — تم.
 2. تشغيل محاكي Android 34 قابل للتعديل (`-writable-system`) وتثبيت التطبيق كـ `priv-app` موقّع بمفتاح اختبار المنصة + `privapp-permissions`.
 3. إضافة `DeviceAdminReceiver` وتفعيل Device Owner عبر `dpm set-device-owner`، ثم اختبار إعادة ضبط المصنع.
 4. إضافة شاشة الإعداد الأولي وشاشة القفل وربطهما بـ `DuressPasswordManager`، واختبار قرار كلمة عادية/استغاثة/خاطئة.

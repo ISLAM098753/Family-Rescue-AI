@@ -3,6 +3,8 @@
 نظام أمان عائلي واستغاثة وتتبع أجهزة موثوقة على Android.
 **المؤلف:** Ben Aissa Islam
 
+**المستودع العام:** https://github.com/ISLAM098753/Family-Rescue-AI
+
 > **ابدأ من هنا (للوكلاء الجدد):**
 > 1. اقرأ `docs/MASTER_PROJECT_SPECIFICATION_AR.md` — الفكرة الكاملة والمتطلبات.
 > 2. اقرأ `PROJECT_STATE.md` — ما تحقق فعلاً ونقطة الاستئناف.
